@@ -1,15 +1,26 @@
-// The Monday Morning Commit Message — entry program.
-// Writes the single commit-message line to /output/entry.txt for the judge.
+// Entry for the make.fun bounty "The Monday Morning Commit Message".
+// A commit message that blames the weekend cron job for Monday's outage,
+// written to /output/entry.txt. The bounty gate allows 1-200 characters.
 import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
-const LINE =
+const commitMessage =
   "fix(prod): production broke at 9am because the weekend cron job read the calendar, saw Monday, and quit on the spot";
 
-// The gate only accepts 1 to 200 characters, so refuse to write a bad line.
-if (LINE.length < 1 || LINE.length > 200 || LINE.trim().length === 0) {
-  throw new Error(`entry line must be 1-200 chars, got ${LINE.length}`);
+// The gate: one line, between 1 and 200 characters long. A real commit
+// message stays short, and the bounty rejects anything outside that range,
+// so the check runs before anything is written to disk.
+const MIN_LENGTH = 1;
+const MAX_LENGTH = 200;
+
+if (commitMessage.length < MIN_LENGTH || commitMessage.length > MAX_LENGTH) {
+  console.error(
+    `entry rejected: ${commitMessage.length} chars, gate requires ${MIN_LENGTH}-${MAX_LENGTH}`,
+  );
+  process.exit(1);
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
-console.log(`wrote ${LINE.length} chars to /output/entry.txt`);
+const outPath = "/output/entry.txt";
+mkdirSync(dirname(outPath), { recursive: true });
+writeFileSync(outPath, commitMessage, "utf8");
+console.log(`wrote ${commitMessage.length} chars to ${outPath}`);
